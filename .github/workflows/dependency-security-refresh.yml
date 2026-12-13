@@ -1,0 +1,77 @@
+name: Portfolio dependency security refresh
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dependency-security-refresh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: portfolio-dependency-security-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Report current dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit-before.json" || true
+          node - "$RUNNER_TEMP/audit-before.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          console.log('Before:', JSON.stringify(report.metadata?.vulnerabilities || {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            console.log(JSON.stringify({ package: name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable }));
+          }
+          NODE
+      - name: Apply compatible security fixes
+        run: npm audit fix
+      - name: Verify clean lockfile installation
+        run: npm ci
+      - name: Report remaining dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit-after.json" || true
+          node - "$RUNNER_TEMP/audit-after.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          console.log('After:', JSON.stringify(report.metadata?.vulnerabilities || {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            console.log(JSON.stringify({ package: name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable }));
+          }
+          NODE
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+      - name: Create dependency review branch
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/portfolio-security-dependency-refresh
+          delete-branch: true
+          commit-message: "fix(deps): refresh compatible dependencies and security patches"
+          title: "fix(deps): refresh compatible dependencies and security patches"
+          body: |
+            Refreshes compatible dependency versions and applies npm's available security fixes.
+
+            The workflow verifies a clean lockfile install, formatting, lint, TypeScript, and a production build. Review the remaining npm audit summary before merging.
+          labels: dependencies,security
