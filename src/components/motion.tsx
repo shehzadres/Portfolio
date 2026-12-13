@@ -53,13 +53,14 @@ export function Reveal({
 /** Counts from 0 up to `to` when scrolled into view. */
 export function CountUp({ to, duration = 1100 }: { to: number; duration?: number }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const [n, setN] = useState(0);
+  const [n, setN] = useState(to);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return setN(to);
+    if (reduce || typeof IntersectionObserver === "undefined") return setN(to);
+    setN(0);
     let raf = 0;
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
