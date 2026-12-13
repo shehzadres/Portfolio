@@ -78,8 +78,8 @@ export const projects: Project[] = [
       "Tokenizer lexes regex syntax (literals, escapes, classes, groups, quantifiers, alternation).",
       "Recursive-descent parser produces an AST; a D3 tree diagram renders it interactively.",
       "Thompson construction converts the AST to an NFA; subset construction converts the NFA to a DFA; Hopcroft's algorithm minimizes the DFA, with each step visualized as a live D3 automata diagram.",
-      "The matching engine runs the minimized DFA against the input string and reports match positions and groups in real time.",
-      "A benchmarking suite runs the pattern against large inputs, measures steps-per-character, and flags exponential backtracking risk.",
+      "The live matcher reports native-regex match spans and capture groups; the separate automata simulator runs the generated DFA and minimized DFA against the same input for compiler-stage comparison.",
+      "A static AST risk analyzer flags nested repetition and overlapping alternatives; benchmark probes run in terminable Web Workers with hard execution timeouts.",
     ],
     features: [
       "Drag-and-drop visual regex builder with block-based pattern assembly.",
@@ -100,7 +100,7 @@ export const projects: Project[] = [
         challenge:
           "Detecting catastrophic backtracking in a browser environment without running for seconds.",
         solution:
-          "A step-count instrumented NFA simulation: rather than timing wall-clock execution, the engine counts NFA transitions per input character and flags patterns exceeding a threshold, giving an instant deterministic signal.",
+          "A conservative AST analysis flags nested quantifiers and overlapping alternatives. Potentially dangerous benchmark inputs run in dedicated Web Workers that are terminated at the time limit, while the live matcher blocks long inputs for high-risk patterns.",
       },
     ],
     takeaways: [
@@ -122,11 +122,11 @@ export const projects: Project[] = [
   {
     slug: "collaborative-whiteboard",
     index: "02",
-    title: "Real-Time Collaborative Whiteboard",
+    title: "Collaborative Whiteboard",
     shortTitle: "Collaborative Whiteboard",
     tagline:
       "A multiplayer whiteboard where every action is an event, synchronized instantly over WebSockets with per-user undo/redo.",
-    category: "Real-Time · Collaboration",
+    category: "Collaboration · WebSockets",
     cover: coverWhiteboard,
     year: null,
     summary:
@@ -176,8 +176,8 @@ export const projects: Project[] = [
       "Real-time WebSocket apps need explicit transport and CORS configuration at every layer (HTTP server, Socket.IO, proxy); each is independent.",
     ],
     gallery: [],
-    liveUrl: "https://real-time-whiteboard-mu.vercel.app/",
-    githubUrl: "https://github.com/shehzadres/real-time-whiteboard",
+    liveUrl: "https://collaborative-whiteboard-zeta-nine.vercel.app/",
+    githubUrl: "https://github.com/shehzadres/collaborative-whiteboard",
   },
 
   /* ── 03 · P2P Encrypted File Transfer (Nexus) ───────────── */
@@ -264,7 +264,7 @@ export const projects: Project[] = [
     architecture: [
       "A single HTTP server on port 4000 handles REST plus both the Yjs and terminal WebSocket endpoints, routed by URL on upgrade.",
       "The Yjs room is simply the sessionId string: one Y.Doc per room, with Redis pub/sub broadcasting updates across backend replicas.",
-      "Each session gets a persistent Docker container (ws-<sessionId>) with memory, CPU, PID and network limits enforced at the kernel level.",
+      "Each session gets a persistent Docker container with a collision-resistant name derived from the full session ID, plus memory, CPU, PID and network limits enforced at the kernel level.",
       "VIEWER enforcement happens at the protocol layer: mutating Yjs frames are inspected with y-protocols and dropped before reaching the shared Y.Doc.",
       "Access tokens live in memory (Zustand); refresh tokens live in an httpOnly cookie, out of localStorage to defeat XSS token theft.",
     ],
@@ -298,7 +298,7 @@ export const projects: Project[] = [
         challenge:
           "Providing real execution environments safely and keeping them available across reconnects.",
         solution:
-          "Per-session Docker containers named deterministically (ws-<sessionId>), reattached on reconnect, with an idle reaper destroying them after 4 hours of inactivity under strict kernel-level resource caps.",
+          "Per-session containers use collision-resistant hashed names and are reattached on reconnect; legacy lowercase UUID-style names are migrated safely, and an idle reaper removes inactive containers under strict resource caps.",
       },
     ],
     takeaways: [
@@ -314,7 +314,7 @@ export const projects: Project[] = [
       { src: ideMembers, caption: "Role-based access control (OWNER/EDITOR/VIEWER)" },
       { src: ideCommandPalette, caption: "Command palette navigation" },
     ],
-    liveUrl: null,
+    liveUrl: "https://collab-ide-frontend-iota.vercel.app/",
     githubUrl: "https://github.com/shehzadres/collab-ide",
   },
 
