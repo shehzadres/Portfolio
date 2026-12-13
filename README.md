@@ -37,7 +37,7 @@ The site currently presents ten projects across software development, real-time 
 |  09 | Performance & Load Testing Platform             | JMeter, Prometheus, Grafana                   | [View](https://portfolio-sand-eight-amcjbadefb.vercel.app/work/performance-load-testing) · [Showcase](https://shehzadres.github.io/performance-load-testing-platform/)                         | [GitHub](https://github.com/shehzadres/performance-load-testing-platform)                   |
 |  10 | Software QA & Defect Management System          | Playwright, test design, traceability         | [View](https://portfolio-sand-eight-amcjbadefb.vercel.app/work/qa-defect-management) · [Showcase](https://shehzadres.github.io/software-qa-defect-management-system/reports/qa-dashboard.html) | [GitHub](https://github.com/shehzadres/software-qa-defect-management-system)                |
 
-Live application links point to verified Vercel production domains. Projects without a verified public demo link to their case study and source repository instead.
+Live application links point to verified Vercel production domains and the matching GitHub project. Projects without a verified public demo link to their case study and source repository instead.
 
 ## What the portfolio includes
 
