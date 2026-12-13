@@ -39,7 +39,9 @@ jobs:
           }
           NODE
       - name: Apply compatible security fixes
-        run: npm audit fix
+        run: npm audit fix || true
+      - name: Upgrade Zod to its patched major release
+        run: npm install zod@4.6.7 --save
       - name: Verify clean lockfile installation
         run: npm ci
       - name: Report remaining dependency advisories
@@ -71,7 +73,7 @@ jobs:
           commit-message: "fix(deps): refresh compatible dependencies and security patches"
           title: "fix(deps): refresh compatible dependencies and security patches"
           body: |
-            Refreshes compatible dependency versions and applies npm's available security fixes.
+            Refreshes compatible dependency versions, applies npm's available security fixes, and upgrades Zod to patched v4.6.7 to resolve the remaining high-severity advisory.
 
-            The workflow verifies a clean lockfile install, formatting, lint, TypeScript, and a production build. Review the remaining npm audit summary before merging.
+            The workflow verifies a clean lockfile install, formatting, lint, TypeScript, and a production build. Review the Zod v4 compatibility and final npm audit summary before merging.
           labels: dependencies,security
